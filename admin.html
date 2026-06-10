@@ -1,0 +1,1017 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Panel Admin — SelectSecure</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300..700&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
+  <style>
+    :root {
+      --accent:      #00b4d8;
+      --accent-dark: #0077b6;
+      --bg-main:     #0d0d0d;
+      --bg-dark:     #080808;
+      --bg-card:     #111827;
+      --bg-card-2:   #1f2937;
+      --text-muted:  #9ca3af;
+      --font-head:   'Rajdhani', sans-serif;
+      --font-body:   'Quicksand', sans-serif;
+      --sidebar-w:   285px;
+      --nav-h:       60px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-body);
+      background: var(--bg-main);
+      color: #f9fafb;
+      padding-top: var(--nav-h);
+      min-height: 100vh;
+    }
+
+    /* ── NAVBAR ── */
+    .admin-nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      background: rgba(0,0,0,.97);
+      border-bottom: 1px solid rgba(0,180,216,.2);
+      display: flex;
+      align-items: center;
+      padding: 0 1.5rem;
+      gap: 1rem;
+      z-index: 1000;
+    }
+    .admin-nav .brand {
+      font-family: var(--font-head);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 2px;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      white-space: nowrap;
+    }
+    .admin-nav .brand span { color: #fff; }
+    .admin-pill {
+      background: rgba(0,180,216,.12);
+      border: 1px solid rgba(0,180,216,.3);
+      color: var(--accent);
+      border-radius: 50px;
+      padding: .18rem .75rem;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      white-space: nowrap;
+    }
+    .nav-save-status {
+      font-size: .78rem;
+      color: #22c55e;
+      display: flex;
+      align-items: center;
+      gap: .3rem;
+      opacity: 0;
+      transition: opacity .3s;
+    }
+    .nav-save-status.show { opacity: 1; }
+    .nav-right { margin-left: auto; display: flex; align-items: center; gap: 1.25rem; }
+    .back-link {
+      color: rgba(255,255,255,.5);
+      text-decoration: none;
+      font-size: .82rem;
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      transition: color .2s;
+    }
+    .back-link:hover { color: var(--accent); }
+
+    /* ── LAYOUT ── */
+    .admin-layout {
+      display: flex;
+      min-height: calc(100vh - var(--nav-h));
+    }
+
+    /* ── SIDEBAR ── */
+    .admin-sidebar {
+      width: var(--sidebar-w);
+      min-width: var(--sidebar-w);
+      background: var(--bg-dark);
+      border-right: 1px solid rgba(255,255,255,.06);
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - var(--nav-h));
+      position: sticky;
+      top: var(--nav-h);
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(0,180,216,.2) transparent;
+    }
+    .sidebar-head {
+      padding: 1.1rem 1rem .7rem;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+    }
+    .sidebar-head h6 {
+      font-family: var(--font-head);
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .type-list { flex: 1; padding: .4rem 0; }
+    .type-item {
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+      padding: .6rem 1rem;
+      cursor: pointer;
+      transition: background .18s;
+      position: relative;
+      user-select: none;
+    }
+    .type-item:hover { background: rgba(255,255,255,.04); }
+    .type-item.active { background: rgba(0,180,216,.1); }
+    .type-item.active::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: var(--accent);
+      border-radius: 0 3px 3px 0;
+    }
+    .type-item-icon {
+      width: 34px; height: 34px;
+      background: rgba(0,180,216,.1);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+      color: var(--accent);
+      flex-shrink: 0;
+      transition: background .18s, color .18s;
+    }
+    .type-item.active .type-item-icon { background: var(--accent); color: #fff; }
+    .type-item-info { flex: 1; min-width: 0; }
+    .type-item-info .t-name {
+      font-family: var(--font-head);
+      font-size: .9rem;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
+    .type-item-info .t-count { font-size: .7rem; color: var(--text-muted); }
+    .type-actions {
+      display: flex; gap: .2rem;
+      opacity: 0;
+      transition: opacity .18s;
+    }
+    .type-item:hover .type-actions { opacity: 1; }
+    .icon-btn {
+      background: none;
+      border: none;
+      padding: .25rem .3rem;
+      border-radius: 5px;
+      color: rgba(255,255,255,.35);
+      cursor: pointer;
+      font-size: .82rem;
+      transition: background .18s, color .18s;
+    }
+    .icon-btn:hover { background: rgba(255,255,255,.08); color: #fff; }
+    .icon-btn.del:hover { background: rgba(255,77,77,.15); color: #ff4d4d; }
+    .sidebar-foot {
+      padding: .75rem 1rem 1rem;
+      border-top: 1px solid rgba(255,255,255,.06);
+      display: flex;
+      flex-direction: column;
+      gap: .6rem;
+    }
+    .btn-new-type {
+      display: flex; align-items: center; justify-content: center; gap: .45rem;
+      width: 100%;
+      padding: .55rem;
+      background: rgba(0,180,216,.08);
+      border: 1px dashed rgba(0,180,216,.35);
+      border-radius: 9px;
+      color: var(--accent);
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: .85rem;
+      letter-spacing: .5px;
+      cursor: pointer;
+      transition: background .2s, border-color .2s;
+    }
+    .btn-new-type:hover { background: rgba(0,180,216,.16); border-color: var(--accent); }
+    .danger-zone {
+      border: 1px solid rgba(255,77,77,.18);
+      border-radius: 8px;
+      padding: .6rem .85rem;
+      background: rgba(255,77,77,.03);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+    }
+    .danger-zone p { font-size: .75rem; color: rgba(255,255,255,.4); line-height: 1.4; }
+    .danger-zone p i { color: #ff4d4d; margin-right: .3rem; }
+
+    /* ── CONTENT ── */
+    .admin-content {
+      flex: 1;
+      padding: 1.75rem 2rem;
+      overflow-y: auto;
+      max-height: calc(100vh - var(--nav-h));
+    }
+
+    /* empty state */
+    .empty-state {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 420px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+    .empty-state .es-icon { font-size: 4rem; opacity: .18; margin-bottom: 1rem; display: block; }
+    .empty-state h5 { font-family: var(--font-head); color: rgba(255,255,255,.35); margin-bottom: .5rem; }
+    .empty-state p { font-size: .85rem; max-width: 340px; }
+
+    /* section card */
+    .s-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .s-card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1.25rem;
+      padding-bottom: .75rem;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .s-card-header h5 {
+      font-family: var(--font-head);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #fff;
+      display: flex; align-items: center; gap: .45rem;
+    }
+    .s-card-header h5 i { color: var(--accent); }
+
+    /* forms */
+    .form-label {
+      color: rgba(255,255,255,.7);
+      font-weight: 600;
+      font-size: .78rem;
+      margin-bottom: .3rem;
+      display: block;
+    }
+    .form-control, .form-select {
+      background: var(--bg-card-2);
+      border: 1px solid rgba(255,255,255,.1);
+      color: #fff;
+      border-radius: 8px;
+      padding: .5rem .85rem;
+      font-family: var(--font-body);
+      font-size: .88rem;
+      width: 100%;
+      transition: border-color .25s, box-shadow .25s;
+    }
+    .form-control:focus, .form-select:focus {
+      outline: none;
+      background: var(--bg-card-2);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(0,180,216,.15);
+      color: #fff;
+    }
+    .form-control::placeholder { color: rgba(255,255,255,.25); }
+    .form-select option { background: #1f2937; }
+    textarea.form-control { resize: vertical; }
+
+    /* icon preview box */
+    .icon-preview-box {
+      width: 46px; height: 46px;
+      background: rgba(0,180,216,.1);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+      color: var(--accent);
+      flex-shrink: 0;
+      border: 1px solid rgba(0,180,216,.2);
+    }
+
+    /* products table */
+    .prod-table-wrap { overflow-x: auto; }
+    table.prod-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 .35rem;
+    }
+    .prod-table th {
+      font-family: var(--font-head);
+      font-size: .72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      padding: .35rem .75rem;
+      border-bottom: 1px solid rgba(255,255,255,.06);
+      white-space: nowrap;
+    }
+    .prod-table td {
+      padding: .6rem .75rem;
+      background: var(--bg-card-2);
+      vertical-align: middle;
+      font-size: .82rem;
+    }
+    .prod-table tr td:first-child { border-radius: 8px 0 0 8px; }
+    .prod-table tr td:last-child  { border-radius: 0 8px 8px 0; }
+    .td-name .pn { font-family: var(--font-head); font-weight: 700; color: #fff; font-size: .88rem; }
+    .td-name .pp { color: var(--accent); font-family: var(--font-head); font-weight: 700; font-size: .82rem; }
+    .td-spec { color: var(--text-muted); white-space: nowrap; }
+    .badge-preview {
+      font-size: .68rem; font-weight: 700;
+      padding: .1rem .5rem;
+      border-radius: 50px;
+      border: 1px solid;
+      white-space: nowrap;
+    }
+    .no-products {
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-muted);
+      font-size: .88rem;
+    }
+    .no-products i { font-size: 2rem; display: block; margin-bottom: .5rem; opacity: .25; }
+
+    /* buttons */
+    .btn-primary {
+      background: var(--accent);
+      border: none;
+      color: #fff;
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: .88rem;
+      letter-spacing: .5px;
+      padding: .5rem 1.35rem;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex; align-items: center; gap: .4rem;
+      transition: background .2s, transform .15s;
+      text-decoration: none;
+    }
+    .btn-primary:hover { background: var(--accent-dark); transform: translateY(-1px); color: #fff; }
+    .btn-outline {
+      background: none;
+      border: 1px solid rgba(255,255,255,.14);
+      color: rgba(255,255,255,.6);
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: .88rem;
+      letter-spacing: .5px;
+      padding: .5rem 1.35rem;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex; align-items: center; gap: .4rem;
+      transition: all .2s;
+    }
+    .btn-outline:hover { border-color: rgba(255,255,255,.3); color: #fff; background: rgba(255,255,255,.05); }
+    .btn-danger {
+      background: none;
+      border: 1px solid rgba(255,77,77,.35);
+      color: #ff4d4d;
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: .88rem;
+      letter-spacing: .5px;
+      padding: .5rem 1.35rem;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex; align-items: center; gap: .4rem;
+      transition: all .2s;
+    }
+    .btn-danger:hover { background: rgba(255,77,77,.1); }
+    .btn-sm {
+      padding: .22rem .55rem;
+      font-size: .78rem;
+      border-radius: 6px;
+      border: 1px solid;
+      cursor: pointer;
+      font-weight: 600;
+      display: inline-flex; align-items: center; gap: .25rem;
+      transition: all .18s;
+      background: none;
+    }
+    .btn-sm.edit { border-color: rgba(0,180,216,.35); color: var(--accent); }
+    .btn-sm.edit:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-sm.del  { border-color: rgba(255,77,77,.35); color: #ff4d4d; }
+    .btn-sm.del:hover  { background: rgba(255,77,77,.1); }
+    .btn-danger-sm {
+      background: none;
+      border: 1px solid rgba(255,77,77,.3);
+      color: rgba(255,77,77,.8);
+      border-radius: 6px;
+      padding: .22rem .65rem;
+      font-size: .78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .18s;
+    }
+    .btn-danger-sm:hover { background: rgba(255,77,77,.1); color: #ff4d4d; }
+
+    /* color swatches */
+    .swatches { display: flex; gap: .45rem; flex-wrap: wrap; margin-top: .4rem; }
+    .swatch {
+      width: 28px; height: 28px;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform .15s, border-color .15s;
+    }
+    .swatch:hover { transform: scale(1.18); }
+    .swatch.sel { border-color: #fff; transform: scale(1.12); }
+
+    /* modal */
+    .modal-content {
+      background: var(--bg-card);
+      border: 1px solid rgba(0,180,216,.2);
+      border-radius: 16px;
+    }
+    .modal-header { border-bottom: 1px solid rgba(255,255,255,.06); padding: 1.2rem 1.5rem; }
+    .modal-title { font-family: var(--font-head); font-size: 1.1rem; font-weight: 700; color: #fff; }
+    .btn-close { filter: invert(1) opacity(.45); }
+    .modal-body { padding: 1.25rem 1.5rem; }
+    .modal-footer { border-top: 1px solid rgba(255,255,255,.06); padding: .9rem 1.5rem; }
+    .row { display: flex; flex-wrap: wrap; margin: -.4rem; }
+    .row > [class*='col'] { padding: .4rem; }
+    .col-12 { width: 100%; }
+    .col-md-4 { width: 33.333%; }
+    .col-md-6 { width: 50%; }
+    .col-md-8 { width: 66.666%; }
+    .col-1-icon { width: 58px; }
+
+    /* toast */
+    #toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: #111827;
+      border: 1px solid rgba(0,180,216,.3);
+      border-radius: 10px;
+      padding: .7rem 1.2rem;
+      display: flex; align-items: center; gap: .55rem;
+      font-size: .85rem;
+      color: #fff;
+      box-shadow: 0 8px 25px rgba(0,0,0,.55);
+      transform: translateY(80px);
+      opacity: 0;
+      transition: transform .3s, opacity .3s;
+      z-index: 9999;
+      pointer-events: none;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+
+    /* gap helpers */
+    .gap-2 { gap: .5rem; }
+    .gap-3 { gap: .75rem; }
+    .d-flex { display: flex; }
+    .align-items-center { align-items: center; }
+    .mt-3 { margin-top: .75rem; }
+    .mb-3 { margin-bottom: .75rem; }
+    .flex-wrap { flex-wrap: wrap; }
+
+    @media (max-width: 900px) {
+      .admin-sidebar { width: 230px; min-width: 230px; }
+      .admin-content { padding: 1.25rem; }
+    }
+    @media (max-width: 640px) {
+      .admin-layout { flex-direction: column; }
+      .admin-sidebar { width: 100%; height: auto; position: static; }
+      .col-md-4, .col-md-6, .col-md-8 { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="admin-nav">
+    <a class="brand" href="index.html"><i class="bi bi-camera-video-fill"></i>SELECT<span>SECURE</span></a>
+    <span class="admin-pill">PANEL ADMIN</span>
+    <span class="nav-save-status" id="saveStatus"><i class="bi bi-check-circle-fill"></i> Guardado</span>
+    <div class="nav-right">
+      <a href="index.html" class="back-link" target="_blank"><i class="bi bi-box-arrow-up-right"></i> Ver sitio</a>
+    </div>
+  </nav>
+
+  <!-- Admin layout -->
+  <div class="admin-layout">
+
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+      <div class="sidebar-head">
+        <h6>Tipos de cámara</h6>
+      </div>
+      <div class="type-list" id="typeList"></div>
+      <div class="sidebar-foot">
+        <button class="btn-new-type" onclick="openNewTypeForm()">
+          <i class="bi bi-plus-circle"></i> Nuevo tipo
+        </button>
+        <div class="danger-zone">
+          <p><i class="bi bi-exclamation-triangle"></i>Restablecer datos por defecto</p>
+          <button class="btn-danger-sm" onclick="confirmReset()">Reset</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Content -->
+    <main class="admin-content" id="adminContent">
+      <div class="empty-state">
+        <i class="bi bi-grid-3x3-gap-fill es-icon"></i>
+        <h5>Panel de administración</h5>
+        <p>Selecciona un tipo de cámara del panel izquierdo para editar su información y productos, o crea uno nuevo.</p>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Modal: Producto -->
+  <div class="modal fade" id="prodModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="prodModalTitle">Agregar producto</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row">
+            <div class="col-md-8">
+              <label class="form-label">Nombre del producto *</label>
+              <input type="text" class="form-control" id="pNombre" placeholder="Ej: Hikvision DS-2CD2347G2-LU">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Precio *</label>
+              <input type="text" class="form-control" id="pPrecio" placeholder="S/ 220">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Resolución</label>
+              <input type="text" class="form-control" id="pRes" placeholder="4MP ColorVu">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Visión nocturna / alcance</label>
+              <input type="text" class="form-control" id="pVision" placeholder="Color nocturno 40m">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Características extra</label>
+              <input type="text" class="form-control" id="pExtra" placeholder="Detección IA · IP67">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Etiqueta (badge)</label>
+              <input type="text" class="form-control" id="pBadge" placeholder="Popular">
+            </div>
+            <div class="col-md-8">
+              <label class="form-label">Ruta de imagen</label>
+              <input type="text" class="form-control" id="pImg" placeholder="images/cameras/domo-01.jpg">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Color del badge</label>
+              <div class="swatches" id="colorSwatches"></div>
+              <input type="hidden" id="pBc">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer d-flex gap-2 flex-wrap">
+          <button type="button" class="btn-outline" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn-primary" onclick="saveProduct()"><i class="bi bi-check-lg"></i> Guardar producto</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js" integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q" crossorigin="anonymous"></script>
+  <script>
+  (function () {
+
+    var COLORS = ['#00b4d8','#1877f2','#22c55e','#f59e0b','#8b5cf6','#ec4899','#ff4d4d','#f97316','#64748b','#14b8a6'];
+
+    /* ── ESTADO ── */
+    var catalog    = {};
+    var activeKey  = null;
+    var editProdId = null;   /* ID de BD; null = producto nuevo */
+    var prodModal  = null;
+    var toastTimer = null;
+
+    /* ── INICIO ── */
+    function init() {
+      prodModal = new bootstrap.Modal(document.getElementById('prodModal'));
+      buildColorSwatches();
+      loadCatalog().then(renderSidebar);
+    }
+
+    /* ── API HELPERS ── */
+    function api(url, opts) {
+      return fetch(url, Object.assign({ headers: { 'Content-Type': 'application/json' } }, opts || {}))
+        .then(function (r) {
+          if (!r.ok) return r.json().then(function (e) { throw new Error(e.error || r.statusText); });
+          return r.json();
+        });
+    }
+
+    function loadCatalog() {
+      return api('/api/catalog')
+        .then(function (data) { catalog = data; })
+        .catch(function (err) {
+          console.error('Error cargando catálogo:', err);
+          toast('No se pudo conectar al servidor', 'bi-exclamation-triangle', '#ff4d4d');
+        });
+    }
+
+    function showSaved() {
+      var el = document.getElementById('saveStatus');
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(function () { el.classList.remove('show'); }, 2200);
+    }
+
+    /* ── SIDEBAR ── */
+    function renderSidebar() {
+      var keys = Object.keys(catalog);
+      var list = document.getElementById('typeList');
+      if (!keys.length) {
+        list.innerHTML = '<p style="text-align:center;color:var(--text-muted);font-size:.8rem;padding:1.25rem .5rem">Sin tipos. Crea el primero.</p>';
+        return;
+      }
+      list.innerHTML = keys.map(function (k) {
+        var t   = catalog[k];
+        var act = k === activeKey ? ' active' : '';
+        var cnt = (t.productos || []).length;
+        return (
+          '<div class="type-item' + act + '" onclick="selectType(\'' + k + '\')">' +
+            '<div class="type-item-icon"><i class="bi ' + h(t.icon) + '"></i></div>' +
+            '<div class="type-item-info">' +
+              '<div class="t-name">' + h(t.titulo) + '</div>' +
+              '<div class="t-count">' + cnt + ' producto' + (cnt !== 1 ? 's' : '') + '</div>' +
+            '</div>' +
+            '<div class="type-actions">' +
+              '<button class="icon-btn del" onclick="delType(event,\'' + k + '\')" title="Eliminar"><i class="bi bi-trash"></i></button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    window.selectType = function (key) {
+      activeKey = key;
+      renderSidebar();
+      renderEditor();
+    };
+
+    /* ── EDITOR DE TIPO ── */
+    function renderEditor() {
+      var t = catalog[activeKey];
+      document.getElementById('adminContent').innerHTML =
+        '<div class="s-card">' +
+          '<div class="s-card-header">' +
+            '<h5><i class="bi bi-pencil-square"></i> Tipo de cámara</h5>' +
+          '</div>' +
+          '<div class="row">' +
+            '<div class="col-1-icon d-flex align-items-center" style="padding-top:1.2rem">' +
+              '<div class="icon-preview-box" id="iconPrev"><i class="bi ' + h(t.icon) + '"></i></div>' +
+            '</div>' +
+            '<div class="col-md-4" style="flex:1">' +
+              '<label class="form-label">Icono Bootstrap *</label>' +
+              '<input class="form-control" id="tIcon" value="' + h(t.icon) + '" placeholder="bi-camera-video-fill" oninput="previewIcon()">' +
+              '<small style="color:var(--text-muted);font-size:.72rem">Busca en <a href="https://icons.getbootstrap.com" target="_blank" style="color:var(--accent)">icons.getbootstrap.com</a></small>' +
+            '</div>' +
+            '<div class="col-md-4">' +
+              '<label class="form-label">Título del tipo *</label>' +
+              '<input class="form-control" id="tTitulo" value="' + h(t.titulo) + '" placeholder="Cámara Domo">' +
+            '</div>' +
+            '<div class="col-md-4">' +
+              '<label class="form-label">Badge en tarjeta</label>' +
+              '<input class="form-control" id="tCardBadge" value="' + h(t.cardBadge || '') + '" placeholder="Interior">' +
+            '</div>' +
+            '<div class="col-md-6">' +
+              '<label class="form-label">Descripción corta (tarjeta del tipo)</label>' +
+              '<textarea class="form-control" id="tCardDesc" rows="2" placeholder="Descripción visible en la sección de tipos...">' + h(t.cardDesc || '') + '</textarea>' +
+            '</div>' +
+            '<div class="col-md-6">' +
+              '<label class="form-label">Descripción del catálogo (panel lateral)</label>' +
+              '<textarea class="form-control" id="tDesc" rows="2" placeholder="Descripción en el panel de productos...">' + h(t.desc || '') + '</textarea>' +
+            '</div>' +
+          '</div>' +
+          '<div class="d-flex gap-2 flex-wrap mt-3">' +
+            '<button class="btn-primary" onclick="saveTypeEdit()"><i class="bi bi-check-lg"></i> Guardar cambios</button>' +
+            '<button class="btn-danger" onclick="delType(null,\'' + activeKey + '\')"><i class="bi bi-trash"></i> Eliminar tipo</button>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="s-card">' +
+          '<div class="s-card-header">' +
+            '<h5><i class="bi bi-box-seam"></i> Productos (' + (t.productos || []).length + ')</h5>' +
+            '<button class="btn-primary" onclick="openAddProd()"><i class="bi bi-plus-lg"></i> Agregar producto</button>' +
+          '</div>' +
+          renderProdsTable(t.productos || []) +
+        '</div>';
+    }
+
+    window.previewIcon = function () {
+      var v  = document.getElementById('tIcon').value.trim();
+      var el = document.getElementById('iconPrev');
+      if (el) el.innerHTML = '<i class="bi ' + v + '"></i>';
+    };
+
+    window.saveTypeEdit = function () {
+      var icon      = (document.getElementById('tIcon').value      || '').trim();
+      var titulo    = (document.getElementById('tTitulo').value    || '').trim();
+      var card_badge = (document.getElementById('tCardBadge').value || '').trim();
+      var card_desc  = (document.getElementById('tCardDesc').value  || '').trim();
+      var desc_cat   = (document.getElementById('tDesc').value      || '').trim();
+      if (!titulo) { toast('El título es obligatorio', 'bi-exclamation-circle', '#ff4d4d'); return; }
+
+      api('/api/types/' + activeKey, {
+        method: 'PUT',
+        body: JSON.stringify({ icon: icon || 'bi-camera', titulo, card_badge, card_desc, desc_cat })
+      })
+      .then(function () {
+        catalog[activeKey].icon      = icon || 'bi-camera';
+        catalog[activeKey].titulo    = titulo;
+        catalog[activeKey].cardBadge = card_badge;
+        catalog[activeKey].cardDesc  = card_desc;
+        catalog[activeKey].desc      = desc_cat;
+        showSaved();
+        renderSidebar();
+        toast('Tipo actualizado correctamente', 'bi-check-circle-fill', '#22c55e');
+      })
+      .catch(function (e) { toast('Error: ' + e.message, 'bi-exclamation-circle', '#ff4d4d'); });
+    };
+
+    /* ── NUEVO TIPO ── */
+    window.openNewTypeForm = function () {
+      activeKey = null;
+      renderSidebar();
+      document.getElementById('adminContent').innerHTML =
+        '<div class="s-card">' +
+          '<div class="s-card-header">' +
+            '<h5><i class="bi bi-plus-circle"></i> Nuevo tipo de cámara</h5>' +
+          '</div>' +
+          '<div class="row">' +
+            '<div class="col-1-icon d-flex align-items-center" style="padding-top:1.2rem">' +
+              '<div class="icon-preview-box" id="iconPrev"><i class="bi bi-camera"></i></div>' +
+            '</div>' +
+            '<div class="col-md-4" style="flex:1">' +
+              '<label class="form-label">Icono Bootstrap *</label>' +
+              '<input class="form-control" id="tIcon" value="bi-camera" placeholder="bi-camera-video-fill" oninput="previewIcon()">' +
+              '<small style="color:var(--text-muted);font-size:.72rem">Busca en <a href="https://icons.getbootstrap.com" target="_blank" style="color:var(--accent)">icons.getbootstrap.com</a></small>' +
+            '</div>' +
+            '<div class="col-md-4">' +
+              '<label class="form-label">Título del tipo *</label>' +
+              '<input class="form-control" id="tTitulo" placeholder="Cámara Domo">' +
+            '</div>' +
+            '<div class="col-md-4">' +
+              '<label class="form-label">Badge en tarjeta</label>' +
+              '<input class="form-control" id="tCardBadge" placeholder="Interior">' +
+            '</div>' +
+            '<div class="col-md-6">' +
+              '<label class="form-label">Descripción corta (tarjeta)</label>' +
+              '<textarea class="form-control" id="tCardDesc" rows="2" placeholder="Descripción visible en la sección de tipos..."></textarea>' +
+            '</div>' +
+            '<div class="col-md-6">' +
+              '<label class="form-label">Descripción del catálogo</label>' +
+              '<textarea class="form-control" id="tDesc" rows="2" placeholder="Descripción en el panel de productos..."></textarea>' +
+            '</div>' +
+          '</div>' +
+          '<div class="d-flex gap-2 flex-wrap mt-3">' +
+            '<button class="btn-primary" onclick="createType()"><i class="bi bi-plus-lg"></i> Crear tipo</button>' +
+            '<button class="btn-outline" onclick="cancelNew()"><i class="bi bi-x"></i> Cancelar</button>' +
+          '</div>' +
+        '</div>';
+    };
+
+    window.createType = function () {
+      var icon       = (document.getElementById('tIcon').value      || 'bi-camera').trim();
+      var titulo     = (document.getElementById('tTitulo').value    || '').trim();
+      var card_badge = (document.getElementById('tCardBadge').value || '').trim();
+      var card_desc  = (document.getElementById('tCardDesc').value  || '').trim();
+      var desc_cat   = (document.getElementById('tDesc').value      || '').trim();
+      if (!titulo) { toast('El título es obligatorio', 'bi-exclamation-circle', '#ff4d4d'); return; }
+
+      var id = titulo.toLowerCase()
+        .normalize('NFD').replace(/[̀-ͯ]/g, '')
+        .replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+
+      function tryCreate(tryId) {
+        return api('/api/types', {
+          method: 'POST',
+          body: JSON.stringify({ id: tryId, icon, titulo, card_badge, card_desc, desc_cat })
+        })
+        .catch(function (e) {
+          if (e.message === 'El ID ya existe') return tryCreate(tryId + '_' + Date.now());
+          throw e;
+        });
+      }
+
+      tryCreate(id)
+        .then(function (result) { return loadCatalog().then(function () { return result; }); })
+        .then(function (result) {
+          activeKey = result.id;
+          renderSidebar();
+          renderEditor();
+          showSaved();
+          toast('Tipo "' + titulo + '" creado', 'bi-check-circle-fill', '#22c55e');
+        })
+        .catch(function (e) { toast('Error: ' + e.message, 'bi-exclamation-circle', '#ff4d4d'); });
+    };
+
+    window.cancelNew = function () { activeKey = null; renderSidebar(); showEmpty(); };
+
+    /* ── ELIMINAR TIPO ── */
+    window.delType = function (e, key) {
+      if (e) e.stopPropagation();
+      if (!confirm('¿Eliminar el tipo "' + catalog[key].titulo + '" y todos sus productos? Esta acción no se puede deshacer.')) return;
+
+      api('/api/types/' + key, { method: 'DELETE' })
+        .then(function () {
+          delete catalog[key];
+          if (activeKey === key) { activeKey = null; showEmpty(); }
+          renderSidebar();
+          toast('Tipo eliminado', 'bi-check-circle-fill', '#f59e0b');
+        })
+        .catch(function (e) { toast('Error: ' + e.message, 'bi-exclamation-circle', '#ff4d4d'); });
+    };
+
+    /* ── TABLA DE PRODUCTOS ── */
+    function renderProdsTable(prods) {
+      if (!prods.length) return '<div class="no-products"><i class="bi bi-inbox"></i>Sin productos todavía. Agrega el primero.</div>';
+      return (
+        '<div class="prod-table-wrap">' +
+        '<table class="prod-table">' +
+          '<thead><tr>' +
+            '<th>Producto</th><th>Resolución</th><th>Visión</th><th>Extra</th><th>Badge</th><th>Acciones</th>' +
+          '</tr></thead><tbody>' +
+          prods.map(function (p) {
+            return (
+              '<tr>' +
+                '<td class="td-name"><div class="pn">' + h(p.nombre) + '</div><div class="pp">' + h(p.precio) + '</div></td>' +
+                '<td class="td-spec">' + h(p.res) + '</td>' +
+                '<td class="td-spec">' + h(p.vision) + '</td>' +
+                '<td class="td-spec">' + h(p.extra) + '</td>' +
+                '<td><span class="badge-preview" style="background:' + p.bc + '22;color:' + p.bc + ';border-color:' + p.bc + '55">' + h(p.badge) + '</span></td>' +
+                '<td><div class="d-flex gap-2">' +
+                  '<button class="btn-sm edit" onclick="editProd(' + p.id + ')"><i class="bi bi-pencil"></i></button>' +
+                  '<button class="btn-sm del"  onclick="deleteProd(' + p.id + ')"><i class="bi bi-trash"></i></button>' +
+                '</div></td>' +
+              '</tr>'
+            );
+          }).join('') +
+          '</tbody></table></div>'
+      );
+    }
+
+    /* ── MODAL PRODUCTO ── */
+    window.openAddProd = function () {
+      editProdId = null;
+      document.getElementById('prodModalTitle').textContent = 'Agregar producto';
+      clearProdForm();
+      prodModal.show();
+    };
+
+    window.editProd = function (prodId) {
+      editProdId = prodId;
+      var p = (catalog[activeKey].productos || []).find(function (x) { return x.id == prodId; });
+      if (!p) return;
+      document.getElementById('prodModalTitle').textContent = 'Editar producto';
+      document.getElementById('pNombre').value = p.nombre || '';
+      document.getElementById('pPrecio').value = p.precio || '';
+      document.getElementById('pRes').value    = p.res    || '';
+      document.getElementById('pVision').value = p.vision || '';
+      document.getElementById('pExtra').value  = p.extra  || '';
+      document.getElementById('pBadge').value  = p.badge  || '';
+      document.getElementById('pImg').value    = p.img    || '';
+      document.getElementById('pBc').value     = p.bc     || COLORS[0];
+      updateSwatches(p.bc || COLORS[0]);
+      prodModal.show();
+    };
+
+    window.saveProduct = function () {
+      var nombre = (document.getElementById('pNombre').value || '').trim();
+      if (!nombre) { toast('El nombre del producto es obligatorio', 'bi-exclamation-circle', '#ff4d4d'); return; }
+
+      var body = {
+        nombre: nombre,
+        precio: (document.getElementById('pPrecio').value || '').trim(),
+        res:    (document.getElementById('pRes').value    || '').trim(),
+        vision: (document.getElementById('pVision').value || '').trim(),
+        extra:  (document.getElementById('pExtra').value  || '').trim(),
+        badge:  (document.getElementById('pBadge').value  || '').trim(),
+        img:    (document.getElementById('pImg').value    || '').trim(),
+        bc:     document.getElementById('pBc').value || COLORS[0]
+      };
+
+      var url    = editProdId !== null ? '/api/products/' + editProdId : '/api/types/' + activeKey + '/products';
+      var method = editProdId !== null ? 'PUT' : 'POST';
+
+      api(url, { method: method, body: JSON.stringify(body) })
+        .then(function () { return loadCatalog(); })
+        .then(function () {
+          prodModal.hide();
+          renderEditor();
+          renderSidebar();
+          showSaved();
+          toast(editProdId !== null ? 'Producto actualizado' : 'Producto agregado', 'bi-check-circle-fill', '#22c55e');
+        })
+        .catch(function (e) { toast('Error: ' + e.message, 'bi-exclamation-circle', '#ff4d4d'); });
+    };
+
+    window.deleteProd = function (prodId) {
+      if (!confirm('¿Eliminar este producto?')) return;
+      api('/api/products/' + prodId, { method: 'DELETE' })
+        .then(function () { return loadCatalog(); })
+        .then(function () {
+          renderEditor();
+          renderSidebar();
+          toast('Producto eliminado', 'bi-check-circle-fill', '#f59e0b');
+        })
+        .catch(function (e) { toast('Error: ' + e.message, 'bi-exclamation-circle', '#ff4d4d'); });
+    };
+
+    function clearProdForm() {
+      ['pNombre','pPrecio','pRes','pVision','pExtra','pBadge','pImg'].forEach(function (id) {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('pBc').value = COLORS[0];
+      updateSwatches(COLORS[0]);
+    }
+
+    /* ── COLOR SWATCHES ── */
+    function buildColorSwatches() {
+      document.getElementById('colorSwatches').innerHTML = COLORS.map(function (c) {
+        return '<div class="swatch" style="background:' + c + '" data-col="' + c + '" onclick="pickColor(\'' + c + '\')"></div>';
+      }).join('');
+    }
+
+    function updateSwatches(sel) {
+      document.querySelectorAll('.swatch').forEach(function (s) {
+        s.classList.toggle('sel', s.dataset.col === sel);
+      });
+    }
+
+    window.pickColor = function (c) {
+      document.getElementById('pBc').value = c;
+      updateSwatches(c);
+    };
+
+    /* ── RESET A FÁBRICA ── */
+    window.confirmReset = function () {
+      if (!confirm('¿Restablecer TODOS los datos a los valores de fábrica? Se perderán todos los cambios.')) return;
+      api('/api/reset', { method: 'POST' })
+        .then(function () { return loadCatalog(); })
+        .then(function () {
+          activeKey = null;
+          renderSidebar();
+          showEmpty('Datos restablecidos. Selecciona un tipo para continuar.');
+          toast('Datos restablecidos a fábrica', 'bi-arrow-counterclockwise', '#f59e0b');
+        })
+        .catch(function () {
+          toast('Reinicia el servidor para restablecer los datos', 'bi-info-circle', '#f59e0b');
+        });
+    };
+
+    /* ── HELPERS ── */
+    function showEmpty(msg) {
+      document.getElementById('adminContent').innerHTML =
+        '<div class="empty-state">' +
+          '<i class="bi bi-grid-3x3-gap-fill es-icon"></i>' +
+          '<h5>Panel de administración</h5>' +
+          '<p>' + (msg || 'Selecciona un tipo de cámara del panel izquierdo para editar su información y productos.') + '</p>' +
+        '</div>';
+    }
+
+    function h(str) {
+      return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function toast(msg, icon, color) {
+      var el = document.getElementById('toast');
+      el.innerHTML = '<i class="bi ' + icon + '" style="color:' + color + '"></i> ' + msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2600);
+    }
+
+    init();
+  })();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "selectsecure-admin",
+  "version": "1.0.0",
+  "description": "Backend con SQLite para el panel de administración SelectSecure",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
